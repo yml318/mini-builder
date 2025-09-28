@@ -26,11 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        style={{ maxWidth: 720, margin: "2rem auto", fontFamily: "system-ui" }}
-      >
-        {children}
-      </body>
+      <body style={{ fontFamily: "system-ui" }}>{children}</body>
     </html>
   );
 }

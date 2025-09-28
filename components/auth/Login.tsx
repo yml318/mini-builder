@@ -30,33 +30,47 @@ export default function LoginForm() {
       return;
     }
 
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      setError("User not found");
+      return;
+    }
+
     // if redirected from signup then create a new profile with the username
-    const username = searchParams.get("username");
+    let username = searchParams.get("username");
     if (username) {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
       // create a new profile
-      if (user) {
-        // if failed, then show the error
-        const { error } = await supabase.from("profiles").upsert(
-          {
-            id: user.id,
-            username,
-          },
-          { onConflict: "id" }
-        );
+      const { error } = await supabase.from("profiles").upsert(
+        {
+          id: user.id,
+          username,
+        },
+        { onConflict: "id" }
+      );
 
-        if (error) {
-          setError(error.message);
-          return;
-        }
+      if (error) {
+        setError(error.message);
+        return;
+      }
+    } else {
+      const { data } = await supabase
+        .from("profiles")
+        .select("username")
+        .eq("id", user.id)
+        .single();
+      if (data) {
+        username = data.username;
+      } else {
+        setError("User not found");
+        return;
       }
     }
 
     setBusy(false);
-    router.replace("/dashboard");
+    router.replace(`/web/${username}`);
     router.refresh();
   };
 
